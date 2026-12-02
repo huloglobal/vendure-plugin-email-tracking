@@ -137,7 +137,7 @@ export class EmailTrackingPlugin {
             message: 'No licence key configured. The plugin will run in unlicensed (degraded) mode.',
         } as LicenceStatus);
         EmailTrackingPlugin.runtimeLicenceKey = null;
-        startEvaluation(PKG_NAME, PKG_VERSION);
+        startEvaluation(PKG_NAME, PKG_VERSION, () => EmailTrackingPlugin.licenceHost || null);
     }
 
     constructor(private connection: TransactionalConnection) {}
@@ -234,7 +234,7 @@ export class EmailTrackingPlugin {
         if (!status.valid) {
             // Unlicensed: register the install (no premium is granted by this; the 14-day
             // evaluation; premium paths stay on until it expires.
-            startEvaluation(PKG_NAME, PKG_VERSION);
+            startEvaluation(PKG_NAME, PKG_VERSION, () => EmailTrackingPlugin.licenceHost || null);
             // eslint-disable-next-line no-console
             console.warn(
                 `[@huloglobal/vendure-plugin-email-tracking] ${status.message}` +

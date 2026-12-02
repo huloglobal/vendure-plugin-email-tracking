@@ -286,9 +286,9 @@ let evalClient: EvaluationClient | null = null;
 let statsProvider: EvalStatsProvider | null = null;
 
 /** Start the server-anchored 14-day evaluation for unlicensed installs. */
-export function startEvaluation(packageName: string, packageVersion: string): void {
+export function startEvaluation(packageName: string, packageVersion: string, site?: () => string | null): void {
     if (!evalClient) {
-        evalClient = new EvaluationClient({ packageName, packageVersion });
+        evalClient = new EvaluationClient({ packageName, packageVersion, site });
         if (statsProvider) evalClient.setStatsProvider(statsProvider);
     }
     // After a deactivation the existing (stopped) client must run again.
