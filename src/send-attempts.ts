@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * Send attempts (0.16.3). Every send writes its `email_log` row before SMTP
  * starts, and Vendure's EmailPlugin runs a failed send job again (5 retries),

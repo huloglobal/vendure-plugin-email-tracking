@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * IP parsing, canonical form and private / reserved address detection for
  * the IP-enrichment gate: an address that can never identify a network on

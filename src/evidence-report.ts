@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { A4, measureText, PdfFont, PdfWriter, wrapText } from './pdf-writer';
 import type { ActivitySummary } from './order-activity.service';
 import { isUnsignedItem, linkLabel, TimelineItem } from './timeline';

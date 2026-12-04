@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { describe, expect, it } from 'vitest';
 import { inflateSync } from 'zlib';
 import { measureText, pdfDate, pdfString, PdfWriter, wrapText } from './pdf-writer';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * Imported FIRST by the e2e spec: the licence SDK reads these at module load.
  * Points every licence-server call (evaluation, heartbeat, revocation) at a

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /** UTF-8 byte-order mark: written before the header row so Excel reads the file as UTF-8 (→, —, Zoë). */
 export const CSV_BOM = '\uFEFF';
 

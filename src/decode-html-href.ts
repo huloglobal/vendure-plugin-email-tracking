@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * Decode the query-string separators that HTML template engines escape inside
  * href attributes before the tracking destination is URL-encoded.

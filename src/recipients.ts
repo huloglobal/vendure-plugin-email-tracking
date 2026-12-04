@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * Recipient lists, suppression exemptions and the bounce webhook's strict
  * vocabulary (0.17.0). Pure functions: no database, no options.

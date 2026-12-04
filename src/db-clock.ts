@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * Minutes by which the database's naive "now" (what column defaults such as
  * CURRENT_TIMESTAMP write: Vendure's history, `email_log.createdAt`), read

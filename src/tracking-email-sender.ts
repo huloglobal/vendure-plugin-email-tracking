@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { Injector, Logger, TransactionalConnection } from '@vendure/core';
 import { EmailSender } from '@vendure/email-plugin/lib/src/sender/email-sender';
 import { EmailDetails, EmailTransportOptions } from '@vendure/email-plugin/lib/src/types';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 // Must stay the first import: it points the licence SDK away from the live server.
 import { E2E_PORT } from './local-licence-env';
 import { Injectable } from '@nestjs/common';

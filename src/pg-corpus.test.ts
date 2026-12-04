@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * Postgres corpus test — every raw SQL statement in `src/**` is translated
  * by the licence-sdk dialect adapter and executed against a scratch

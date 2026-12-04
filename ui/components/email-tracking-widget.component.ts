@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { SharedModule } from '@vendure/admin-ui/core';
 import { EmailTrackingHttp } from './activity-shared';
