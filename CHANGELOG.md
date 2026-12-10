@@ -5,6 +5,11 @@ documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and this project
 adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.19.1] — 2026-12-10
+
+### Security
+- The GraphQL suppression API (list, add, delete), privacy export and erase, and the weekly report routes are scoped to the administrator's channels.
+
 ## [0.19.0] — 2026-12-04
 
 ### Changed
