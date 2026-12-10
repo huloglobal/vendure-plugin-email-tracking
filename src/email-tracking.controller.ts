@@ -183,6 +183,8 @@ export class EmailTrackingController {
     @Post('digest/settings')
     async digestUpdateSettings(@Ctx() ctx: RequestContext, @Res() res: Response, @Body() body: any) {
         if (!requireAdmin(ctx, res, true)) return;
+        // The weekly report covers every channel: its settings, test sends and preview are for default-channel admins.
+        if (scopedChannel(ctx)) return res.status(403).json({ error: 'The weekly report covers every channel: use the default channel.' });
         if (!hasPremiumAccess()) return res.status(402).json(premiumFeatureError(PLUGIN_ID_FOR_STORE));
         const patch: { enabled?: boolean; recipient?: string | null } = {};
         if (typeof body?.enabled === 'boolean') patch.enabled = body.enabled;
@@ -197,6 +199,8 @@ export class EmailTrackingController {
     @Post('digest/send-test')
     async digestSendTest(@Ctx() ctx: RequestContext, @Res() res: Response, @Body() body: any) {
         if (!requireAdmin(ctx, res, true)) return;
+        // The weekly report covers every channel: its settings, test sends and preview are for default-channel admins.
+        if (scopedChannel(ctx)) return res.status(403).json({ error: 'The weekly report covers every channel: use the default channel.' });
         if (!hasPremiumAccess()) return res.status(402).json(premiumFeatureError(PLUGIN_ID_FOR_STORE));
         const to = body?.to ? String(body.to).trim().slice(0, 320) : undefined;
         if (to && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return res.status(400).json({ error: 'bad-request', message: 'Enter a valid email address' });
@@ -208,6 +212,8 @@ export class EmailTrackingController {
     @Get('digest/preview')
     async digestPreview(@Ctx() ctx: RequestContext, @Res() res: Response) {
         if (!requireAdmin(ctx, res, false)) return;
+        // The weekly report covers every channel: its settings, test sends and preview are for default-channel admins.
+        if (scopedChannel(ctx)) return res.status(403).json({ error: 'The weekly report covers every channel: use the default channel.' });
         if (!hasPremiumAccess()) return res.status(402).json(premiumFeatureError(PLUGIN_ID_FOR_STORE));
         const mail = await this.tracking.digestPreview();
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -919,6 +925,8 @@ export class EmailTrackingController {
     @Get('privacy/export')
     async privacyExport(@Ctx() ctx: RequestContext, @Query('email') email: string, @Res() res: Response) {
         if (!requireAdmin(ctx, res, false)) return;
+        // Install-wide (every channel's emails of the address): not for a channel admin.
+        if (scopedChannel(ctx)) return res.status(403).json({ error: 'Privacy export and erase cover every channel: use the default channel.' });
         if (!isAddress(String(email || '').trim())) return res.status(400).json({ error: 'email must be one email address' });
         const out = await this.tracking.privacyExport(String(email));
         if (!out) return res.status(400).json({ error: 'email must be one email address' });
@@ -931,6 +939,7 @@ export class EmailTrackingController {
     @Post('privacy/erase')
     async privacyErase(@Ctx() ctx: RequestContext, @Body() body: any, @Res() res: Response) {
         if (!requireAdmin(ctx, res, 'erase')) return;
+        if (scopedChannel(ctx)) return res.status(403).json({ error: 'Privacy export and erase cover every channel: use the default channel.' });
         const email = String(body?.email || '').trim();
         if (!isAddress(email)) return res.status(400).json({ error: 'email must be one email address' });
         if (body?.confirm !== true) return res.status(400).json({ error: 'confirm: true is required (erasing cannot be undone)' });

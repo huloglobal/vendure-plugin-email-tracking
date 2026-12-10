@@ -193,12 +193,16 @@ export class EmailTrackingAdminResolver {
 
     @Query()
     @Allow(Permission.ReadCustomer)
-    async huloEmailSuppressions(@Args('recipient') recipient?: string, @Args('take') take?: number): Promise<any> {
+    async huloEmailSuppressions(@Ctx() ctx: RequestContext, @Args('recipient') recipient?: string, @Args('take') take?: number): Promise<any> {
         const n = Math.min(Math.max(Number(take) || 200, 1), 1000);
         const repo = this.connection.rawConnection.getRepository(EmailSuppression);
-        const items = recipient
-            ? await repo.find({ where: { recipient: normaliseAddress(recipient) || String(recipient).toLowerCase() }, take: n, order: { id: 'DESC' } })
-            : await repo.find({ take: n, order: { id: 'DESC' } });
+        // Same channel scope as the REST list (0.18.0): the list is install-wide and its other rows are other channels' customers.
+        const scope = channelScope(ctx);
+        const where: any = {
+            ...(recipient ? { recipient: normaliseAddress(recipient) || String(recipient).toLowerCase() } : {}),
+            ...(scope ? { channelId: scope } : {}),
+        };
+        const items = await repo.find({ where, take: n, order: { id: 'DESC' } });
         return { items, totalItems: items.length };
     }
 
@@ -208,22 +212,27 @@ export class EmailTrackingAdminResolver {
         if (!input?.recipient || !input?.reason) throw new Error('recipient and reason are required');
         if (!isAddress(String(input.recipient).trim())) throw new Error('recipient must be one email address');
         if (!['hard-bounce', 'complaint', 'manual', 'unsubscribe'].includes(String(input.reason))) throw new Error('reason must be hard-bounce, complaint, manual or unsubscribe');
+        // A channel admin's entry is always their own channel's (as the REST route).
+        const scope = channelScope(ctx);
+        const channelId = scope ?? (input.channelId ? Number(input.channelId) : undefined);
         const row = await this.tracking.addSuppression(
             normaliseAddress(String(input.recipient)),
             String(input.reason),
-            input.note ? String(input.note) : undefined,
-            input.channelId ? Number(input.channelId) : undefined,
+            input.note ? String(input.note).slice(0, 2000) : undefined,
+            channelId,
         );
         await this.tracking.recordAdminSuppression(String(input.recipient), String(input.reason),
-            ctx.activeUserId != null ? String(ctx.activeUserId) : null, input.channelId ? Number(input.channelId) : null);
+            ctx.activeUserId != null ? String(ctx.activeUserId) : null, channelId ?? null);
         return row;
     }
 
     @Mutation()
     @Allow(Permission.UpdateCustomer)
-    async huloRemoveEmailSuppression(@Args('id') id: string): Promise<boolean> {
+    async huloRemoveEmailSuppression(@Ctx() ctx: RequestContext, @Args('id') id: string): Promise<boolean> {
         const repo = this.connection.rawConnection.getRepository(EmailSuppression);
-        const result = await repo.delete({ id: Number(id) as any });
+        // A channel admin lifts only their own channel's entries.
+        const scope = channelScope(ctx);
+        const result = await repo.delete({ id: Number(id), ...(scope ? { channelId: scope } : {}) } as any);
         return !!result.affected;
     }
 }
