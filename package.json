@@ -1,6 +1,6 @@
 {
   "name": "@huloglobal/vendure-plugin-email-tracking",
-  "version": "0.19.1",
+  "version": "0.19.2",
   "description": "Track every transactional email a Vendure server sends: sends, deliveries, bounces, opens and clicks as raw events, verified Postmark/SendGrid/Mailgun/SES webhooks, a per-order activity timeline with a PDF evidence report, and an admin UI.",
   "license": "AGPL-3.0-only",
   "author": "Wayne Garrison <wayne@garrison.me.uk>",
@@ -30,7 +30,7 @@
   },
   "dependencies": {
     "graphql-tag": "^2.12.7",
-    "@huloglobal/vendure-licence-sdk": "^0.16.0"
+    "@huloglobal/vendure-licence-sdk": "^0.16.1"
   },
   "peerDependencies": {
     "@nestjs/common": ">=10.0.0",
