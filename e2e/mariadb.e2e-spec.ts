@@ -3,11 +3,12 @@
 // Must stay the first import: it points the licence SDK away from the live server.
 import './local-licence-env';
 import { mergeConfig, TransactionalConnection } from '@vendure/core';
-import { createTestEnvironment, MysqlInitializer, registerInitializer, testConfig } from '@vendure/testing';
+import { createTestEnvironment, testConfig } from '@vendure/testing';
 import { createHmac } from 'crypto';
 import * as nodemailer from 'nodemailer';
-import { signValue } from '@huloglobal/vendure-licence-sdk';
+import { adapterFor, signValue } from '@huloglobal/vendure-licence-sdk';
 import { initialData } from '../../../e2e-shared/initial-data';
+import { e2eDatabase } from '../../../e2e-shared/db';
 import { EmailLog } from '../src/email-log.entity';
 import { EmailEvent } from '../src/email-event.entity';
 import { EmailSuppression } from '../src/email-suppression.entity';
@@ -23,22 +24,15 @@ import { resetStoredPrefs, trackingSwitches } from '../src/tracking-settings';
  *   ET_E2E_DB_HOST ET_E2E_DB_PORT ET_E2E_DB_USER ET_E2E_DB_PASS
  * Database `hulo_et_e2e` (dropped and recreated each run).
  */
-const DB = process.env.ET_E2E_DB_HOST
-    ? { host: process.env.ET_E2E_DB_HOST, port: Number(process.env.ET_E2E_DB_PORT || 3306),
-        username: process.env.ET_E2E_DB_USER || 'root', password: process.env.ET_E2E_DB_PASS || '' }
-    : null;
+const DB = e2eDatabase({ legacyPrefix: 'ET' });
 const PORT = Number(process.env.ET_MARIA_E2E_PORT || 3166);
 const BASE = `http://localhost:${PORT}`;
-const run = DB ? describe : describe.skip;
+const run = DB.describe;
 
-run('@huloglobal/vendure-plugin-email-tracking 0.17.0 (MariaDB)', () => {
-    registerInitializer('mysql', new MysqlInitializer());
+run(`@huloglobal/vendure-plugin-email-tracking 0.17.0 (${DB.label})`, () => {
     const config = mergeConfig(testConfig, {
         apiOptions: { port: PORT },
-        dbConnectionOptions: {
-            type: 'mysql' as const, host: DB!.host, port: DB!.port,
-            username: DB!.username, password: DB!.password, database: 'hulo_et_e2e', synchronize: true,
-        },
+        dbConnectionOptions: DB.dbConnectionOptions,
         plugins: [EmailTrackingPlugin.init({ publicBaseUrl: BASE, signingSecret: 'et-maria-secret', bounceWebhookSecret: 'et-maria-bounce' })],
     });
     const { server, adminClient } = createTestEnvironment(config);
@@ -63,7 +57,7 @@ run('@huloglobal/vendure-plugin-email-tracking 0.17.0 (MariaDB)', () => {
     it('the tracking settings persist in hulo_plugin_prefs and stop open recording at once', async () => {
         const save = (body: any) => adminClient.fetch(`${BASE}/email-track/settings`, { method: 'POST', body: JSON.stringify(body) });
         expect(await (await save({ trackOpens: false, trustedProxies: '10.0.0.0/8' })).json()).toMatchObject({ trackOpens: false, trustedProxies: ['10.0.0.0/8'] });
-        const rows: any[] = await conn().rawConnection.query(
+        const rows: any[] = await adapterFor(conn().rawConnection).query(
             "SELECT prefKey, prefValue FROM hulo_plugin_prefs WHERE pluginId = 'vendure-plugin-email-tracking' AND prefKey LIKE 'tracking.%' ORDER BY prefKey");
         expect(rows.map(r => [r.prefKey, r.prefValue])).toEqual([['tracking.opens', 'off'], ['tracking.trustedProxies', '10.0.0.0/8']]);
         // Another process picks them up from the table.

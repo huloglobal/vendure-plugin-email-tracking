@@ -4,10 +4,11 @@
 import { E2E_PORT } from './local-licence-env';
 import { Injectable } from '@nestjs/common';
 import { mergeConfig, PluginCommonModule, TransactionalConnection, VendurePlugin } from '@vendure/core';
-import { createTestEnvironment, registerInitializer, SqljsInitializer, testConfig } from '@vendure/testing';
+import { createTestEnvironment, testConfig } from '@vendure/testing';
 import * as nodemailer from 'nodemailer';
 import * as path from 'path';
 import { initialData } from '../../../e2e-shared/initial-data';
+import { e2eDatabase } from '../../../e2e-shared/db';
 // The plugin first, as the package index loads it (plugin.ts and the controller import each other).
 import { EmailTrackingPlugin } from '../src/plugin';
 import { EmailEvent } from '../src/email-event.entity';
@@ -15,7 +16,7 @@ import { EmailLog } from '../src/email-log.entity';
 import { EmailTrackingController } from '../src/email-tracking.controller';
 import { EmailTrackingService } from '../src/email-tracking.service';
 
-registerInitializer('sqljs', new SqljsInitializer(path.join(__dirname, '__data__')));
+const DB = e2eDatabase({ sqljsDataDir: path.join(__dirname, '__data__') });
 
 const PORT = E2E_PORT + 1;
 
@@ -38,8 +39,9 @@ class ReProvidingHostPlugin {}
 @VendurePlugin({ imports: [PluginCommonModule, EmailTrackingPlugin], providers: [ImportedProbe] })
 class ImportingHostPlugin {}
 
-describe('host plugins that inject EmailTrackingService (upgrade from 0.15.x)', () => {
+DB.describe(`host plugins that inject EmailTrackingService (upgrade from 0.15.x) (${DB.label})`, () => {
     const config = mergeConfig(testConfig, {
+        dbConnectionOptions: DB.dbConnectionOptions,
         apiOptions: { port: PORT },
         plugins: [
             EmailTrackingPlugin.init({ publicBaseUrl: `http://localhost:${PORT}`, signingSecret: 'e2e-host-signing-secret' }),

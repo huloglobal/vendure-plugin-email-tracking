@@ -3,12 +3,13 @@
 // Must stay the first import: it points the licence SDK away from the live server.
 import { E2E_PORT } from './local-licence-env';
 import { LanguageCode, mergeConfig, PaymentMethodHandler, TransactionalConnection } from '@vendure/core';
-import { createTestEnvironment, E2E_DEFAULT_CHANNEL_TOKEN, registerInitializer, SqljsInitializer, testConfig } from '@vendure/testing';
+import { createTestEnvironment, E2E_DEFAULT_CHANNEL_TOKEN, testConfig } from '@vendure/testing';
 import { createHmac, generateKeyPairSync, sign } from 'crypto';
 import { inflateSync } from 'zlib';
 import * as nodemailer from 'nodemailer';
 import * as path from 'path';
 import { initialData } from '../../../e2e-shared/initial-data';
+import { e2eDatabase } from '../../../e2e-shared/db';
 import { EmailLog } from '../src/email-log.entity';
 import { EmailEvent } from '../src/email-event.entity';
 import { EmailSuppression } from '../src/email-suppression.entity';
@@ -19,7 +20,7 @@ import { applyStoredPrefs, resetStoredPrefs } from '../src/tracking-settings';
 import { signValue } from '@huloglobal/vendure-licence-sdk';
 import gql from 'graphql-tag';
 
-registerInitializer('sqljs', new SqljsInitializer(path.join(__dirname, '__data__')));
+const DB = e2eDatabase({ sqljsDataDir: path.join(__dirname, '__data__') });
 
 const PORT = E2E_PORT;
 const BASE = `http://localhost:${PORT}`;
@@ -39,8 +40,9 @@ const testPaymentHandler = new PaymentMethodHandler({
     settlePayment: () => ({ success: true }),
 });
 
-describe('@huloglobal/vendure-plugin-email-tracking', () => {
+DB.describe(`@huloglobal/vendure-plugin-email-tracking (${DB.label})`, () => {
     const config = mergeConfig(testConfig, {
+        dbConnectionOptions: DB.dbConnectionOptions,
         apiOptions: { port: PORT },
         paymentOptions: { paymentMethodHandlers: [testPaymentHandler] },
         plugins: [
@@ -930,8 +932,9 @@ describe('@huloglobal/vendure-plugin-email-tracking', () => {
             expect((await save({ trackOpens: 'no' })).status).toBe(400);
             expect(await (await adminClient.fetch(`${BASE}/email-track/settings`)).json()).toMatchObject({ trackOpens: true, trackClicks: true, configuredProxies: [] });
             // sql.js cannot write the SDK's prefs table (MySQL / PostgreSQL SQL): the save says so instead of
-            // pretending (persistence is covered by mariadb.e2e-spec.ts). The switch itself, in-process:
-            expect((await save({ trackOpens: false })).status).toBe(500);
+            // pretending. A real engine stores it (persistence is covered by mariadb.e2e-spec.ts). The switch itself, in-process:
+            const realDb = DB.engine !== 'sqljs';
+            expect((await save({ trackOpens: false })).status).toBe(realDb ? 201 : 500);
             applyStoredPrefs({ 'tracking.opens': 'off' });
             try {
                 const row = await logRepo().save(logRepo().create({ type: 't', recipient: 'sw@example.com', subject: 's', fromAddress: 'f@x', status: 'sent', tracked: true, channelId: 1 } as Partial<EmailLog>));
@@ -949,6 +952,7 @@ describe('@huloglobal/vendure-plugin-email-tracking', () => {
                 expect(wire).toContain('/email-track/click/');
             } finally {
                 resetStoredPrefs();
+                if (realDb) expect((await save({ trackOpens: true })).status).toBe(201);
             }
             await adminClient.asUserWithCredentials('ch2@test.local', 'ch2-pass');
             adminClient.setChannelToken('second-token');
