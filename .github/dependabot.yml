@@ -25,3 +25,13 @@ updates:
       # Vendure 3 runs on TypeORM 0.3 and the plugin uses the host's copy.
       - dependency-name: typeorm
         update-types: ['version-update:semver-major']
+      # Vendure is pinned exactly and moved by hand, in step across the ten
+      # plugins, the monorepo's @vendure/testing and the shop: a bump here alone
+      # would leave the monorepo with two copies of @vendure/core.
+      - dependency-name: '@vendure/*'
+      # Loaded from the host at run time (Visitor Analytics ships 5.x and 3.x):
+      # the dev copies stay on the majors hosts run. 7.x / 4.x need Node.js 22+.
+      - dependency-name: '@maxmind/geoip2-node'
+        update-types: ['version-update:semver-major']
+      - dependency-name: geolite2-redist
+        update-types: ['version-update:semver-major']
