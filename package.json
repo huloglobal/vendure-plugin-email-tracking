@@ -46,7 +46,7 @@
     "@vendure/core": "3.8.2",
     "@vendure/email-plugin": "3.8.2",
     "geolite2-redist": "^3.1.4",
-    "nodemailer": "^6.10.1",
+    "nodemailer": "^10.6.6",
     "pg": "^8.23.1",
     "typeorm": "^0.3.30",
     "typescript": "^5.9.3",
