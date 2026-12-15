@@ -40,12 +40,14 @@
     "typeorm": ">=0.3.0"
   },
   "devDependencies": {
-    "@huloglobal/vendure-licence-sdk": "^0.15.8",
+    "@maxmind/geoip2-node": "^5.0.0",
     "@nestjs/common": "^12.5.0",
     "@types/nodemailer": "^6.4.24",
     "@vendure/core": "3.8.2",
     "@vendure/email-plugin": "3.8.2",
+    "geolite2-redist": "^3.1.4",
     "nodemailer": "^6.10.1",
+    "pg": "^8.23.1",
     "typeorm": "^0.3.30",
     "typescript": "^5.9.3",
     "vitest": "^2.1.9"
