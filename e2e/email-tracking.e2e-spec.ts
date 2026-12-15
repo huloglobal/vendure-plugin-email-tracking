@@ -666,6 +666,9 @@ DB.describe(`@huloglobal/vendure-plugin-email-tracking (${DB.label})`, () => {
         for (let i = 0; i < 3; i++) {
             expect((await fetch(`${BASE}/email-track/open/${old.id}.gif`, { headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' } })).status).toBe(200);
         }
+        // Hits are recorded after the response, opens and clicks in separate queues: let the three
+        // opens land before the click, or on a busy machine the click can be stored between them.
+        await until(async () => (await events.count({ where: { emailLogId: Number(old.id), type: 'open' } })) === 3);
         expect((await fetch(`${BASE}/email-track/click/${old.id}?u=${encodeURIComponent(`${BASE}/products/p`)}`, { redirect: 'manual' })).status).toBe(302);
         await until(async () => (await events.count({ where: { emailLogId: Number(old.id) } })) === 4);
         const flagged = await events.find({ where: { emailLogId: Number(old.id) }, order: { id: 'ASC' } });
